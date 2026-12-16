@@ -6,7 +6,7 @@
 }
 
 <h1>Reset your password</h1>
-<p class="account-lead">Enter the email address of your account to choose a new password.</p>
+<p class="account-lead">Enter your account's email address and we'll send you a link to choose a new password.</p>
 
 <form asp-action="VerifyEmail" method="post">
     <div asp-validation-summary="ModelOnly"></div>
@@ -15,7 +15,7 @@
         <input asp-for="Email" class="form-control" type="email" autocomplete="username" />
         <span asp-validation-for="Email"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Continue</button>
+    <button type="submit" class="btn btn-primary">Send link</button>
 </form>
 <p class="account-alt"><a asp-action="Login">Back to log in</a></p>
 

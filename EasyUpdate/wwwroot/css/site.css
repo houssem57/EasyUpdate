@@ -362,6 +362,7 @@ main.page { flex: 1; padding-top: 2.25rem; padding-bottom: 3rem; }
 .notice { padding: 1rem 1.25rem; margin-bottom: 1.5rem; border-radius: var(--radius); }
 .notice p { margin: .25rem 0 0; overflow-wrap: anywhere; }
 .notice-bad { background: var(--bad-soft); color: #7d1712; }
+.notice-ok { background: var(--ok-soft); color: var(--ok); }
 
 .log {
   max-height: 30rem;

@@ -1,12 +1,13 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace EasyUpdate.ViewModels
 {
     public class ChangePasswordViewModel
     {
-        [Required(ErrorMessage = "Email is Required")]
-        [EmailAddress(ErrorMessage = "Invalid Email Address")]
-        public string? Email { get; set; }
+        // Both come from the emailed link
+        public string? UserId { get; set; }
+        public string? Token { get; set; }
+
         [Required(ErrorMessage = "Password is Required")]
         [DataType(DataType.Password)]
         [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 8)]

@@ -1,5 +1,6 @@
 using EasyUpdate.Data;
 using EasyUpdate.Data.Entities;
+using EasyUpdate.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,11 @@ builder.Services.AddIdentity<Users, IdentityRole>(options =>
 })
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+
+// How long a password reset link works. The email and the confirmation page mention it.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromHours(1));
+builder.Services.AddSingleton<PasswordResetMailer>();
 
 
 

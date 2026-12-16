@@ -1,12 +1,21 @@
-﻿using EasyUpdate.Data;          
+﻿using System.Text;
+using EasyUpdate.Data;
 using EasyUpdate.Data.Entities; 
+using EasyUpdate.Services;
 using EasyUpdate.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace EasyUpdate.Controllers
 {
-    public class AccountController(SignInManager<Users> signInManager, UserManager<Users> userManager) : Controller
+    public class AccountController(
+        SignInManager<Users> signInManager,
+        UserManager<Users> userManager,
+        PasswordResetMailer mailer,
+        IConfiguration config,
+        IWebHostEnvironment environment,
+        ILogger<AccountController> logger) : Controller
     {
         private readonly SignInManager<Users> signInManager = signInManager;
         private readonly UserManager<Users> userManager = userManager;
@@ -71,69 +80,99 @@ namespace EasyUpdate.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyEmail(VerifyEmailModel model)
         {
-            if (ModelState.IsValid)
-            {
-                var user = await userManager.FindByEmailAsync(model.Email);
-                if (user == null)
-                {
-                    ModelState.AddModelError("", "Something is wrong");
-                    return View(model);
+            if (!ModelState.IsValid)
+                return View(model);
 
-                }
-                else
+            var user = await userManager.FindByEmailAsync(model.Email);
+            if (user != null)
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(user);
+                var link = ResetLink(user.Id, token);
+                if (link != null)
+                    mailer.SendInBackground(user.Email!, user.FullName, link);
+            }
+
+            // Same answer either way, so this page can't be used to find out who has an account
+            return RedirectToAction(nameof(ResetLinkSent));
+        }
+
+        public IActionResult ResetLinkSent()
+        {
+            return View();
+        }
+
+        // Opened from the emailed link
+        public IActionResult ChangePassword(string? userId, string? token)
+        {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+                return RedirectToAction(nameof(VerifyEmail));
+
+            return View(new ChangePasswordViewModel { UserId = userId, Token = token });
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await userManager.FindByIdAsync(model.UserId ?? "");
+            var token = DecodeToken(model.Token);
+
+            if (user != null && token != null)
+            {
+                var result = await userManager.ResetPasswordAsync(user, token, model.NewPassword!);
+                if (result.Succeeded)
                 {
-                    return RedirectToAction("ChangePassword", "Account", new { username = user.UserName });
+                    TempData["Message"] = "Your password was changed. Log in with the new one.";
+                    return RedirectToAction(nameof(Login));
+                }
+
+                // A valid link with a password that breaks the rules: say which rule
+                if (!result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+                {
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError("", error.Description);
+                    return View(model);
                 }
             }
+
+            ModelState.AddModelError("", "This link is invalid or has expired. Request a new one.");
             return View(model);
         }
 
-        public IActionResult ChangePassword(string username)
+        // The address must come from configuration: the request's Host header can be forged,
+        // which would email the user a link that hands their token to someone else's site.
+        private string? ResetLink(string userId, string token)
         {
-            if (string.IsNullOrEmpty(username))
-            {
-                return RedirectToAction("VerifyEmail", "Account");
-            }
-            return View(new ChangePasswordViewModel { Email = username });
+            var path = Url.Action(nameof(ChangePassword), "Account",
+                new { userId, token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token)) })!;
+
+            if (Uri.TryCreate(config["App:PublicUrl"], UriKind.Absolute, out var publicUrl))
+                return publicUrl.GetLeftPart(UriPartial.Authority) + path;
+
+            if (environment.IsDevelopment())
+                return $"{Request.Scheme}://{Request.Host}{path}";
+
+            logger.LogError("Password reset email not sent: set App:PublicUrl to the address people use to open EasyUpdate.");
+            return null;
         }
-        [HttpPost]
-        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+
+        private static string? DecodeToken(string? token)
         {
-            if (ModelState.IsValid)
+            try
             {
-                var user = await userManager.FindByNameAsync(userName: model.Email);
-                if (user != null)
-                {
-                    var result = await userManager.RemovePasswordAsync(user);
-                    if (result.Succeeded)
-                    {
-                        result = await userManager.AddPasswordAsync(user, model.NewPassword);
-                        return RedirectToAction("Login", "Account");
-                    }
-                    else
-                    {
-                        foreach (var error in result.Errors)
-                        {
-                            ModelState.AddModelError("", error.Description);
-                        }
-                        return View(model);
-                    }
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Email not Found");
-                    return View(model);
-                }
+                return token == null ? null : Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
             }
-            else 
+            catch (FormatException)
             {
-                ModelState.AddModelError("", "Something went wrong!");
-                return View(model);
+                return null;
             }
-            
         }
+
         public async Task<IActionResult> Logout()
         {
             await signInManager.SignOutAsync();
