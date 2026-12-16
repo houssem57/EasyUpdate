@@ -106,7 +106,7 @@ namespace EasyUpdate.Controllers
 
             var update = new ScheduledUpdate
             {
-                SoftwareAppId = model.SoftwareAppId,
+                SoftwareAppId = app.Id,
                 TargetVersion = model.TargetVersion,
                 PackagePath = model.PackagePath,
                 ScheduledStart = model.ScheduledStart,

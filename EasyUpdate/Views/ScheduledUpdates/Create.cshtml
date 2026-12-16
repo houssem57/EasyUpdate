@@ -1,44 +1,59 @@
-﻿@model EasyUpdate.ViewModels.ScheduledUpdateViewModel
+@model EasyUpdate.ViewModels.ScheduledUpdateViewModel
+@{
+    ViewData["Title"] = "Schedule update";
+}
 
-<h2>Schedule New Update</h2>
-
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-    <div class="form-group mb-3">
-        <label asp-for="SoftwareAppId"></label>
-        <select asp-for="SoftwareAppId" class="form-control">
-            <option value="">-- Select Application --</option>
-            @foreach (var app in Model.AvailableApps!)
-            {
-                <option value="@app.Id">@app.Name</option>
-            }
-        </select>
-        <span asp-validation-for="SoftwareAppId" class="text-danger"></span>
+<div class="page-narrow">
+    <a asp-action="Index" class="back-link">← Upcoming updates</a>
+    <div class="page-head">
+        <h1>Schedule update</h1>
     </div>
 
-    <div class="form-group mb-3">
-        <label asp-for="TargetVersion"></label>
-        <input asp-for="TargetVersion" class="form-control" placeholder="e.g. 1.2.0" />
-        <span asp-validation-for="TargetVersion" class="text-danger"></span>
-    </div>
+    <form asp-action="Create" method="post" class="panel">
+        <div class="panel-body">
+            <div asp-validation-summary="ModelOnly"></div>
 
-    <div class="form-group mb-3">
-        <label asp-for="PackagePath"></label>
-        <div class="input-group">
-            <input asp-for="PackagePath" id="PackagePath" class="form-control" placeholder="\\server\packages\MyApp_1.2.0" />
-            <button type="button" class="btn btn-outline-secondary" onclick="openFolderBrowser('PackagePath')">Browse...</button>
+            <div class="field">
+                <label asp-for="SoftwareAppId"></label>
+                <select asp-for="SoftwareAppId" class="form-select">
+                    <option value="">Select an application</option>
+                    @foreach (var app in Model.AvailableApps!)
+                    {
+                        <option value="@app.Id">@app.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="SoftwareAppId"></span>
+            </div>
+
+            <div class="field field-short">
+                <label asp-for="TargetVersion"></label>
+                <input asp-for="TargetVersion" class="form-control mono" placeholder="1.2.0" />
+                <span asp-validation-for="TargetVersion"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="PackagePath"></label>
+                <div class="input-group">
+                    <input asp-for="PackagePath" id="PackagePath" class="form-control mono" placeholder="\\server\packages\MyApp_1.2.0" />
+                    <button type="button" class="btn btn-quiet" onclick="openFolderBrowser('PackagePath')">Browse</button>
+                </div>
+                <p class="field-hint">The folder that holds the new version's files.</p>
+                <span asp-validation-for="PackagePath"></span>
+            </div>
+
+            <div class="field field-short mb-0">
+                <label asp-for="ScheduledStart"></label>
+                <input asp-for="ScheduledStart" class="form-control" type="datetime-local" />
+                <span asp-validation-for="ScheduledStart"></span>
+            </div>
         </div>
-        <span asp-validation-for="PackagePath" class="text-danger"></span>
-    </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Schedule update</button>
+            <a asp-action="Index" class="btn btn-quiet">Cancel</a>
+        </div>
+    </form>
+</div>
 
-    <div class="form-group mb-3">
-        <label asp-for="ScheduledStart"></label>
-        <input asp-for="ScheduledStart" class="form-control" type="datetime-local" />
-        <span asp-validation-for="ScheduledStart" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Schedule Update</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
-<partial name="_FolderBrowserModal" />
+@section Scripts {
+    <partial name="_FolderBrowserModal" />
+}

@@ -1,0 +1,6 @@
+@model EasyUpdate.Data.Entities.ScheduledUpdate
+<span class="version">
+    @if (Display.IsActive(Model.Status) && !string.IsNullOrEmpty(Model.SoftwareApp.CurrentVersion))
+    {
+        <span class="version-from">@Model.SoftwareApp.CurrentVersion</span><span class="version-arrow" aria-hidden="true">→</span><span class="visually-hidden"> to </span>
+    }<span class="version-to">@Model.TargetVersion</span></span>

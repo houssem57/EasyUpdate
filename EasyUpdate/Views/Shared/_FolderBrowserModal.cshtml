@@ -1,27 +1,23 @@
-﻿<div class="modal fade" id="folderBrowserModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="folderBrowserModal" tabindex="-1" aria-labelledby="fb-title" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="fb-title">Select a Folder</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h2 class="modal-title" id="fb-title">Select a folder</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-2">
-                    <strong>Current path:</strong>
-                    <span id="fb-current-path" class="text-muted">Drives</span>
+                <div class="browser-path">
+                    <button type="button" id="fb-up-btn" class="btn btn-sm btn-quiet" style="display:none;">Up</button>
+                    <span id="fb-current-path" class="mono">Drives</span>
                 </div>
-                <div class="mb-2" id="fb-selected-row" style="display:none;">
-                    <strong>Selected file:</strong>
-                    <span id="fb-selected-file" class="text-success"></span>
+                <div id="fb-folder-list" class="browser-list"></div>
+                <div class="mt-3" id="fb-selected-row" style="display:none;">
+                    Selected: <strong id="fb-selected-file"></strong>
                 </div>
-                <button type="button" id="fb-up-btn" class="btn btn-sm btn-outline-secondary mb-2" style="display:none;">
-                    ↑ Up one level
-                </button>
-                <ul id="fb-folder-list" class="list-group" style="max-height: 350px; overflow-y: auto;"></ul>
-                <div id="fb-error" class="text-danger mt-2" style="display:none;"></div>
+                <div id="fb-error" class="field-validation-error" role="alert" style="display:none;"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" id="fb-select-btn" class="btn btn-primary">Select</button>
             </div>
         </div>
@@ -45,22 +41,35 @@
             selectedFile = '';
 
             document.getElementById('fb-title').textContent =
-                mode === 'file' ? 'Select a File' : 'Select a Folder';
+                mode === 'file' ? 'Select a file' : 'Select a folder';
             document.getElementById('fb-select-btn').textContent =
-                mode === 'file' ? 'Select This File' : 'Select This Folder';
+                mode === 'file' ? 'Select this file' : 'Select this folder';
             document.getElementById('fb-selected-row').style.display = 'none';
 
-            loadFolder(document.getElementById(inputId).value || '');
+            const saved = document.getElementById(inputId).value;
+            loadFolder(saved).then(ok => {
+                // The saved path may be gone: start from the drives instead of an empty list
+                if (!ok && saved) {
+                    loadFolder('').then(() => showError('The current path could not be opened. Showing drives instead.'));
+                }
+            });
             bootstrap.Modal.getOrCreateInstance(document.getElementById('folderBrowserModal')).show();
         };
 
+        function showError(message) {
+            const errDiv = document.getElementById('fb-error');
+            errDiv.textContent = message;
+            errDiv.style.display = 'block';
+        }
+
+        // Resolves to true when the folder could be listed
         function loadFolder(path) {
             let url = '/FileBrowser/ListFolders?path=' + encodeURIComponent(path);
             if (mode === 'file') {
                 url += '&includeFiles=true&extensions=' + encodeURIComponent(extensions);
             }
 
-            fetch(url)
+            return fetch(url)
                 .then(res => {
                     if (!res.ok) throw new Error('Could not read this folder.');
                     return res.json();
@@ -87,33 +96,33 @@
                     list.innerHTML = '';
 
                     data.folders.forEach(f => {
-                        const li = document.createElement('li');
-                        li.className = 'list-group-item list-group-item-action';
-                        li.style.cursor = 'pointer';
-                        li.textContent = '📁 ' + f.name;
-                        li.onclick = () => loadFolder(f.fullPath);
-                        list.appendChild(li);
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'browser-item';
+                        item.textContent = f.name;
+                        item.onclick = () => loadFolder(f.fullPath);
+                        list.appendChild(item);
                     });
 
                     (data.files || []).forEach(f => {
-                        const li = document.createElement('li');
-                        li.className = 'list-group-item list-group-item-action';
-                        li.style.cursor = 'pointer';
-                        li.textContent = '📄 ' + f.name;
-                        li.onclick = () => {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'browser-item is-file';
+                        item.textContent = f.name;
+                        item.onclick = () => {
                             list.querySelectorAll('.active').forEach(x => x.classList.remove('active'));
-                            li.classList.add('active');
+                            item.classList.add('active');
                             selectedFile = f.fullPath;
                             document.getElementById('fb-selected-file').textContent = f.name;
                             document.getElementById('fb-selected-row').style.display = 'block';
                         };
-                        list.appendChild(li);
+                        list.appendChild(item);
                     });
+                    return true;
                 })
                 .catch(err => {
-                    const errDiv = document.getElementById('fb-error');
-                    errDiv.textContent = err.message;
-                    errDiv.style.display = 'block';
+                    showError(err.message);
+                    return false;
                 });
         }
 

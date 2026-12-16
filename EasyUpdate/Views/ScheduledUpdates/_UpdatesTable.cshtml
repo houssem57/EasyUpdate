@@ -1,0 +1,50 @@
+@model IEnumerable<EasyUpdate.Data.Entities.ScheduledUpdate>
+
+<div class="panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th scope="col">Application</th>
+                <th scope="col">Version</th>
+                <th scope="col">Scheduled start</th>
+                <th scope="col">Status</th>
+                <th scope="col">Scheduled by</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var update in Model)
+            {
+                <tr>
+                    <td class="cell-main">@update.SoftwareApp.Name</td>
+                    <td data-label="Version"><partial name="_Version" model="update" /></td>
+                    <td data-label="Start" class="cell-when">
+                        <span>
+                            @Display.When(update.ScheduledStart)
+                            @if (update.Status == EasyUpdate.Data.Entities.UpdateStatus.Pending)
+                            {
+                                <span class="cell-sub">@Display.Until(update.ScheduledStart, DateTime.Now)</span>
+                            }
+                        </span>
+                    </td>
+                    <td data-label="Status"><partial name="_StatusBadge" model="update.Status" /></td>
+                    <td data-label="Scheduled by"><span class="text-break">@update.ScheduledByUser?.UserName</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <a asp-action="Details" asp-route-id="@update.Id" class="btn btn-sm btn-quiet">Details</a>
+                            @if (update.Status == EasyUpdate.Data.Entities.UpdateStatus.Pending)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@update.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-danger-quiet"
+                                            onclick="return confirm('Cancel this scheduled update?');">
+                                        Cancel
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

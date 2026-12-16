@@ -1,8 +1,122 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model EasyUpdate.ViewModels.OverviewViewModel?
+@{
+    ViewData["Title"] = "Overview";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Updates</h1>
-    
+@if (Model == null)
+{
+    <div class="panel empty">
+        <h1>Schedule server updates</h1>
+        <p>Log in to register applications, plan their updates and see how each one went.</p>
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Log in</a>
+    </div>
+    return;
+}
+
+<div class="page-head">
+    <h1>Overview</h1>
+    @if (Model.HasApps)
+    {
+        <a class="btn btn-primary" asp-controller="ScheduledUpdates" asp-action="Create">Schedule update</a>
+    }
+</div>
+
+@if (!Model.HasApps)
+{
+    <div class="panel empty">
+        <h2>Register your first application</h2>
+        <p>Tell EasyUpdate where the application lives and which scripts deploy it and roll it back. Then you can schedule updates for it.</p>
+        <a class="btn btn-primary" asp-controller="SoftwareApps" asp-action="Create">Register application</a>
+    </div>
+    return;
+}
+
+@{
+    var next = Model.Active.FirstOrDefault();
+    var queued = Model.Active.Skip(1).ToList();
+}
+
+@if (next != null)
+{
+    var isRunning = next.Status == EasyUpdate.Data.Entities.UpdateStatus.Running;
+    <section class="next-update">
+        <div>
+            <h2>@(isRunning ? "Running now" : "Next update")</h2>
+            <div class="next-update-title">
+                @next.SoftwareApp.Name
+                <partial name="_Version" model="next" />
+            </div>
+            <p class="next-update-when">
+                @if (isRunning)
+                {
+                    <text>Started <strong>@Display.When(next.ExecutedAt ?? next.ScheduledStart)</strong></text>
+                }
+                else
+                {
+                    <strong>@Display.When(next.ScheduledStart)</strong>
+                    <text>(@Display.Until(next.ScheduledStart, DateTime.Now))</text>
+                }
+            </p>
+        </div>
+        <a class="btn" asp-controller="ScheduledUpdates" asp-action="Details" asp-route-id="@next.Id">View details</a>
+    </section>
+}
+
+<div class="overview-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>@(next == null ? "Upcoming" : "After that")</h2>
+            <a asp-controller="ScheduledUpdates" asp-action="Index">All upcoming</a>
+        </div>
+        @if (queued.Count == 0)
+        {
+            <p class="empty-inline">@(next == null ? "No updates are scheduled." : "Nothing else is scheduled.")</p>
+        }
+        else
+        {
+            <ul class="update-list">
+                @foreach (var update in queued)
+                {
+                    <li>
+                        <a asp-controller="ScheduledUpdates" asp-action="Details" asp-route-id="@update.Id">
+                            <span>
+                                <span class="cell-main">@update.SoftwareApp.Name</span>
+                                <span class="cell-sub">@Display.When(update.ScheduledStart)</span>
+                            </span>
+                            <partial name="_Version" model="update" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Recent results</h2>
+            <a asp-controller="ScheduledUpdates" asp-action="History">Full history</a>
+        </div>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="empty-inline">No updates have run yet.</p>
+        }
+        else
+        {
+            <ul class="update-list">
+                @foreach (var update in Model.Recent)
+                {
+                    <li>
+                        <a asp-controller="ScheduledUpdates" asp-action="Details" asp-route-id="@update.Id">
+                            <span>
+                                <span class="cell-main">@update.SoftwareApp.Name</span>
+                                <partial name="_Version" model="update" />
+                                <span class="cell-sub">@Display.When(update.CompletedAt ?? update.ScheduledStart)</span>
+                            </span>
+                            <partial name="_StatusBadge" model="update.Status" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 </div>

@@ -1,29 +1,52 @@
-﻿@model IEnumerable<EasyUpdate.Data.Entities.SoftwareApp>
+@model IEnumerable<EasyUpdate.Data.Entities.SoftwareApp>
+@{
+    ViewData["Title"] = "Applications";
+}
 
-<h2>Software Applications</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Register New App</a>
+<div class="page-head">
+    <h1>Applications</h1>
+    @if (Model.Any())
+    {
+        <a asp-action="Create" class="btn btn-primary">Register application</a>
+    }
+</div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Current Version</th>
-            <th>Server Path</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var app in Model)
-        {
-            <tr>
-                <td>@app.Name</td>
-                <td>@app.CurrentVersion</td>
-                <td>@app.AppFolderPath</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@app.Id" class="btn btn-sm btn-primary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@app.Id" class="btn btn-sm btn-danger">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+@if (Model.Any())
+{
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Current version</th>
+                    <th scope="col">Server path</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td class="cell-main">@app.Name</td>
+                        <td data-label="Version"><span class="version">@app.CurrentVersion</span></td>
+                        <td data-label="Server path"><span class="mono">@app.AppFolderPath</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a asp-action="Edit" asp-route-id="@app.Id" class="btn btn-sm btn-quiet">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@app.Id" class="btn btn-sm btn-danger-quiet">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="panel empty">
+        <h2>No applications yet</h2>
+        <p>Register an application to tell EasyUpdate where it lives and which scripts deploy it and roll it back.</p>
+        <a asp-action="Create" class="btn btn-primary">Register application</a>
+    </div>
+}

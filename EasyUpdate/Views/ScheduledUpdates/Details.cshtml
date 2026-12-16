@@ -1,40 +1,38 @@
-﻿@model EasyUpdate.Data.Entities.ScheduledUpdate
+@model EasyUpdate.Data.Entities.ScheduledUpdate
+@{
+    ViewData["Title"] = $"{Model.SoftwareApp.Name} {Model.TargetVersion}";
+    var isActive = Display.IsActive(Model.Status);
+}
 
-<h2>Update Details</h2>
+<a asp-action="@(isActive ? "Index" : "History")" class="back-link">← @(isActive ? "Upcoming updates" : "Update history")</a>
 
-<dl class="row">
-    <dt class="col-sm-3">Application</dt>
-    <dd class="col-sm-9">@Model.SoftwareApp.Name</dd>
+<div class="page-head">
+    <h1>@Model.SoftwareApp.Name <partial name="_Version" model="Model" /></h1>
+    <partial name="_StatusBadge" model="Model.Status" />
+</div>
 
-    <dt class="col-sm-3">Target Version</dt>
-    <dd class="col-sm-9">@Model.TargetVersion</dd>
+@if (!string.IsNullOrEmpty(Model.FailureReason))
+{
+    <div class="notice notice-bad">
+        <strong>Why it failed</strong>
+        <p>@Model.FailureReason</p>
+    </div>
+}
 
-    <dt class="col-sm-3">Scheduled Start</dt>
-    <dd class="col-sm-9">@Model.ScheduledStart.ToString("g")</dd>
+<div class="panel mb-4">
+    <dl class="facts">
+        <div><dt>Scheduled start</dt><dd>@Display.When(Model.ScheduledStart)</dd></div>
+        <div><dt>Started</dt><dd>@Display.When(Model.ExecutedAt, "Not started")</dd></div>
+        <div><dt>Finished</dt><dd>@Display.When(Model.CompletedAt, "Not finished")</dd></div>
+        <div><dt>Scheduled by</dt><dd>@Model.ScheduledByUser?.UserName</dd></div>
+        <div><dt>Package</dt><dd class="mono">@Model.PackagePath</dd></div>
+    </dl>
+</div>
 
-    <dt class="col-sm-3">Status</dt>
-    <dd class="col-sm-9">@Model.Status</dd>
-
-    <dt class="col-sm-3">Scheduled By</dt>
-    <dd class="col-sm-9">@Model.ScheduledByUser?.UserName</dd>
-
-    <dt class="col-sm-3">Executed At</dt>
-    <dd class="col-sm-9">@(Model.ExecutedAt?.ToString("g") ?? "—")</dd>
-
-    <dt class="col-sm-3">Completed At</dt>
-    <dd class="col-sm-9">@(Model.CompletedAt?.ToString("g") ?? "—")</dd>
-
-    @if (!string.IsNullOrEmpty(Model.FailureReason))
-    {
-        <dt class="col-sm-3">Failure Reason</dt>
-        <dd class="col-sm-9 text-danger">@Model.FailureReason</dd>
-    }
-
-    @if (!string.IsNullOrEmpty(Model.LogOutput))
-    {
-        <dt class="col-sm-3">Log Output</dt>
-        <dd class="col-sm-9"><pre>@Model.LogOutput</pre></dd>
-    }
-</dl>
-
-<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+@if (!string.IsNullOrEmpty(Model.LogOutput))
+{
+    <section class="panel">
+        <div class="panel-head"><h2>Log output</h2></div>
+        <pre class="log" tabindex="0">@Model.LogOutput</pre>
+    </section>
+}

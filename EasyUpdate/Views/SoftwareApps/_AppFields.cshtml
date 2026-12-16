@@ -1,0 +1,48 @@
+@model EasyUpdate.ViewModels.SoftwareAppViewModel
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<section class="form-section">
+    <h2>Application</h2>
+    <div class="field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div class="field">
+        <label asp-for="AppFolderPath"></label>
+        <div class="input-group">
+            <input asp-for="AppFolderPath" id="AppFolderPath" class="form-control mono" placeholder="\\server\apps\MyApp" />
+            <button type="button" class="btn btn-quiet" onclick="openFolderBrowser('AppFolderPath')">Browse</button>
+        </div>
+        <p class="field-hint">The live folder on the server. It is backed up before each update.</p>
+        <span asp-validation-for="AppFolderPath"></span>
+    </div>
+    <div class="field field-short mb-0">
+        <label asp-for="CurrentVersion"></label>
+        <input asp-for="CurrentVersion" class="form-control mono" placeholder="1.0.0" />
+        <span asp-validation-for="CurrentVersion"></span>
+    </div>
+</section>
+
+<section class="form-section">
+    <h2>Scripts</h2>
+    <div class="field">
+        <label asp-for="DeployScriptPath"></label>
+        <div class="input-group">
+            <input asp-for="DeployScriptPath" id="DeployScriptPath" class="form-control mono" />
+            <button type="button" class="btn btn-quiet" onclick="openFolderBrowser('DeployScriptPath', 'file', '.ps1,.bat')">Browse</button>
+        </div>
+        <p class="field-hint">A .ps1 or .bat file that installs the new version.</p>
+        <span asp-validation-for="DeployScriptPath"></span>
+    </div>
+    <div class="field mb-0">
+        <label asp-for="RollbackScriptPath"></label>
+        <div class="input-group">
+            <input asp-for="RollbackScriptPath" id="RollbackScriptPath" class="form-control mono" />
+            <button type="button" class="btn btn-quiet" onclick="openFolderBrowser('RollbackScriptPath', 'file', '.ps1,.bat')">Browse</button>
+        </div>
+        <p class="field-hint">A .ps1 or .bat file that restores the backup if the update fails.</p>
+        <span asp-validation-for="RollbackScriptPath"></span>
+    </div>
+</section>

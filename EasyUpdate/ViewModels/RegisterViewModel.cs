@@ -16,7 +16,7 @@ namespace EasyUpdate.ViewModels
         [Required(ErrorMessage = "Confirm Password is Required")]
         [DataType(DataType.Password)]
         [Compare("Password", ErrorMessage = "Password and Confirm Password do not match")]
-        [Display(Name = "Confirm Password")]
+        [Display(Name = "Confirm password")]
         public string ConfirmPassword { get; set; }
     }
 }

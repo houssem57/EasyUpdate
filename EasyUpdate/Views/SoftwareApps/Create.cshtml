@@ -1,56 +1,25 @@
-﻿@model EasyUpdate.ViewModels.SoftwareAppViewModel
+@model EasyUpdate.ViewModels.SoftwareAppViewModel
+@{
+    ViewData["Title"] = "Register application";
+}
 
-<h2>Register New Application</h2>
-
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-    <div class="form-group mb-3">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="page-narrow">
+    <a asp-action="Index" class="back-link">← Applications</a>
+    <div class="page-head">
+        <h1>Register application</h1>
     </div>
 
-    <div class="form-group mb-3">
-        <label asp-for="AppFolderPath"></label>
-        <div class="input-group">
-            <input asp-for="AppFolderPath" id="AppFolderPath" class="form-control" placeholder="\\server\apps\MyApp" />
-            <button type="button" class="btn btn-outline-secondary" onclick="openFolderBrowser('AppFolderPath')">Browse...</button>
+    <form asp-action="Create" method="post" class="panel">
+        <div class="panel-body">
+            <partial name="_AppFields" />
         </div>
-        <span asp-validation-for="AppFolderPath" class="text-danger"></span>
-    </div>
-
-    <div class="form-group mb-3">
-        <label asp-for="DeployScriptPath"></label>
-        <div class="input-group">
-            <input asp-for="DeployScriptPath" id="DeployScriptPath" class="form-control" />
-            <button type="button" class="btn btn-outline-secondary"
-                    onclick="openFolderBrowser('DeployScriptPath', 'file', '.ps1,.bat')">
-                Browse...
-            </button>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register application</button>
+            <a asp-action="Index" class="btn btn-quiet">Cancel</a>
         </div>
-        <span asp-validation-for="DeployScriptPath" class="text-danger"></span>
-    </div>
+    </form>
+</div>
 
-    <div class="form-group mb-3">
-        <label asp-for="RollbackScriptPath"></label>
-        <div class="input-group">
-            <input asp-for="RollbackScriptPath" id="RollbackScriptPath" class="form-control" />
-            <button type="button" class="btn btn-outline-secondary"
-                    onclick="openFolderBrowser('RollbackScriptPath', 'file', '.ps1,.bat')">
-                Browse...
-            </button>
-        </div>
-        <span asp-validation-for="RollbackScriptPath" class="text-danger"></span>
-    </div>
-
-    <div class="form-group mb-3">
-        <label asp-for="CurrentVersion"></label>
-        <input asp-for="CurrentVersion" class="form-control" placeholder="e.g. 1.0.0" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
-
-<partial name="_FolderBrowserModal" />
+@section Scripts {
+    <partial name="_FolderBrowserModal" />
+}

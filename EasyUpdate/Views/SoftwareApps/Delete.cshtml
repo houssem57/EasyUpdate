@@ -1,10 +1,23 @@
-﻿@model EasyUpdate.Data.Entities.SoftwareApp
+@model EasyUpdate.Data.Entities.SoftwareApp
+@{
+    ViewData["Title"] = "Delete application";
+}
 
-<h2>Delete Application</h2>
-<p>Are you sure you want to delete <strong>@Model.Name</strong>?</p>
+<div class="page-narrow">
+    <a asp-action="Index" class="back-link">← Applications</a>
+    <div class="page-head">
+        <h1>Delete @Model.Name?</h1>
+    </div>
 
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+    <form asp-action="Delete" method="post" class="panel">
+        <input type="hidden" asp-for="Id" />
+        <div class="panel-body">
+            <p>This removes the application from EasyUpdate, along with its scheduled updates and update history. You can't undo this.</p>
+            <p class="mb-0 muted">The files in <span class="mono">@Model.AppFolderPath</span> are not touched.</p>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Delete application</button>
+            <a asp-action="Index" class="btn btn-quiet">Cancel</a>
+        </div>
+    </form>
+</div>

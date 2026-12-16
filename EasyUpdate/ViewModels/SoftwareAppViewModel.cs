@@ -6,19 +6,19 @@ namespace EasyUpdate.ViewModels
     {
         public int Id { get; set; }
 
-        [Required, Display(Name = "Application Name")]
+        [Required, Display(Name = "Application name")]
         public string Name { get; set; }
 
-        [Required, Display(Name = "Application Folder Path")]
+        [Required, Display(Name = "Application folder path")]
         public string AppFolderPath { get; set; }
 
-        [Required, Display(Name = "Deploy Script Path")]
+        [Required, Display(Name = "Deploy script path")]
         public string DeployScriptPath { get; set; }
 
-        [Required, Display(Name = "Rollback Script Path")]
+        [Required, Display(Name = "Rollback script path")]
         public string RollbackScriptPath { get; set; }
 
-        [Display(Name = "Current Version")]
+        [Display(Name = "Current version")]
         public string CurrentVersion { get; set; }
     }
 }

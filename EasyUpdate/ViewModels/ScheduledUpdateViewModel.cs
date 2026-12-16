@@ -6,16 +6,16 @@ namespace EasyUpdate.ViewModels
     {
         public int Id { get; set; }
 
-        [Required, Display(Name = "Application")]
-        public int SoftwareAppId { get; set; }
+        [Required(ErrorMessage = "Select an application."), Display(Name = "Application")]
+        public int? SoftwareAppId { get; set; }
 
-        [Required, Display(Name = "Target Version")]
+        [Required, Display(Name = "Target version")]
         public string TargetVersion { get; set; }
 
-        [Required, Display(Name = "Package Path")]
+        [Required, Display(Name = "Package path")]
         public string PackagePath { get; set; }
 
-        [Required, Display(Name = "Scheduled Start")]
+        [Required, Display(Name = "Scheduled start")]
         [DataType(DataType.DateTime)]
         public DateTime ScheduledStart { get; set; }
 
