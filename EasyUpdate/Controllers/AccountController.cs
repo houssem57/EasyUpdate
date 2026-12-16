@@ -1,6 +1,7 @@
 ﻿using EasyUpdate.Data;          
 using EasyUpdate.Data.Entities; 
 using EasyUpdate.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -66,73 +67,38 @@ namespace EasyUpdate.Controllers
 
 
         }
-        public IActionResult VerifyEmail()
+        // Only for logged-in users, and only with the current password
+        [Authorize]
+        public IActionResult ChangePassword()
         {
             return View();
         }
+        [Authorize]
         [HttpPost]
-        public async Task<IActionResult> VerifyEmail(VerifyEmailModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await userManager.FindByEmailAsync(model.Email);
-                if (user == null)
-                {
-                    ModelState.AddModelError("", "Something is wrong");
-                    return View(model);
-
-                }
-                else
-                {
-                    return RedirectToAction("ChangePassword", "Account", new { username = user.UserName });
-                }
-            }
-            return View(model);
-        }
-
-        public IActionResult ChangePassword(string username)
-        {
-            if (string.IsNullOrEmpty(username))
-            {
-                return RedirectToAction("VerifyEmail", "Account");
-            }
-            return View(new ChangePasswordViewModel { Email = username });
-        }
-        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+                return View(model);
+
+            // The account comes from the login, never from the form
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (!result.Succeeded)
             {
-                var user = await userManager.FindByNameAsync(userName: model.Email);
-                if (user != null)
+                foreach (var error in result.Errors)
                 {
-                    var result = await userManager.RemovePasswordAsync(user);
-                    if (result.Succeeded)
-                    {
-                        result = await userManager.AddPasswordAsync(user, model.NewPassword);
-                        return RedirectToAction("Login", "Account");
-                    }
-                    else
-                    {
-                        foreach (var error in result.Errors)
-                        {
-                            ModelState.AddModelError("", error.Description);
-                        }
-                        return View(model);
-                    }
+                    ModelState.AddModelError("", error.Description);
                 }
-                else
-                {
-                    ModelState.AddModelError("", "Email not Found");
-                    return View(model);
-                }
-            }
-            else 
-            {
-                ModelState.AddModelError("", "Something went wrong!");
                 return View(model);
             }
-            
+
+            await signInManager.RefreshSignInAsync(user);
+            TempData["Message"] = "Your password has been changed.";
+            return RedirectToAction("Index", "Home");
         }
         public async Task<IActionResult> Logout()
         {

@@ -2,6 +2,11 @@
     ViewData["Title"] = "Home Page";
 }
 
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
 <div class="text-center">
     <h1 class="display-4">Updates</h1>
     

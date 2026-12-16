@@ -13,9 +13,11 @@ namespace EasyUpdate.ViewModels
         public string AppFolderPath { get; set; }
 
         [Required, Display(Name = "Deploy Script Path")]
+        [RegularExpression(@"^.+\.[pP][sS]1$", ErrorMessage = "The script must be a PowerShell file (.ps1).")]
         public string DeployScriptPath { get; set; }
 
         [Required, Display(Name = "Rollback Script Path")]
+        [RegularExpression(@"^.+\.[pP][sS]1$", ErrorMessage = "The script must be a PowerShell file (.ps1).")]
         public string RollbackScriptPath { get; set; }
 
         [Display(Name = "Current Version")]
