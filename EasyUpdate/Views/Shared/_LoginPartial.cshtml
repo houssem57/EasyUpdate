@@ -6,6 +6,7 @@
     @if (signInManager.IsSignedIn(User))
     {
         <li class="topbar-email" title="@User.Identity?.Name">@User.Identity?.Name</li>
+        <li><a class="topbar-link" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
         <li><a class="topbar-link" asp-controller="Account" asp-action="Logout">Log out</a></li>
     }
     else

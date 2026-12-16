@@ -10,11 +10,11 @@
         // and restores it here automatically if the update fails.
         public string AppFolderPath { get; set; }
 
-        // PowerShell/batch script that performs the deploy (e.g. stop service,
+        // PowerShell script (.ps1) that performs the deploy (e.g. stop service,
         // copy files, restart service). Receives package path and app folder path as arguments.
         public string DeployScriptPath { get; set; }
 
-        // PowerShell/batch script that performs the rollback (e.g. stop service,
+        // PowerShell script (.ps1) that performs the rollback (e.g. stop service,
         // restore backup, restart service). Receives the temp backup path and app folder path as arguments.
         public string RollbackScriptPath { get; set; }
 

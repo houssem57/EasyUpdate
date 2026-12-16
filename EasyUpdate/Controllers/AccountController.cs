@@ -3,6 +3,7 @@ using EasyUpdate.Data;
 using EasyUpdate.Data.Entities; 
 using EasyUpdate.Services;
 using EasyUpdate.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -75,6 +76,41 @@ namespace EasyUpdate.Controllers
 
 
         }
+        // Only for logged-in users, and only with the current password
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            // The account comes from the login, never from the form
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+                return View(model);
+            }
+
+            await signInManager.RefreshSignInAsync(user);
+            TempData["Message"] = "Your password has been changed.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Forgotten passwords: ask for a link by email, then choose a new password with it
         public IActionResult VerifyEmail()
         {
             return View();
@@ -105,16 +141,16 @@ namespace EasyUpdate.Controllers
         }
 
         // Opened from the emailed link
-        public IActionResult ChangePassword(string? userId, string? token)
+        public IActionResult ResetPassword(string? userId, string? token)
         {
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
                 return RedirectToAction(nameof(VerifyEmail));
 
-            return View(new ChangePasswordViewModel { UserId = userId, Token = token });
+            return View(new ResetPasswordViewModel { UserId = userId, Token = token });
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -148,7 +184,7 @@ namespace EasyUpdate.Controllers
         // which would email the user a link that hands their token to someone else's site.
         private string? ResetLink(string userId, string token)
         {
-            var path = Url.Action(nameof(ChangePassword), "Account",
+            var path = Url.Action(nameof(ResetPassword), "Account",
                 new { userId, token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token)) })!;
 
             if (Uri.TryCreate(config["App:PublicUrl"], UriKind.Absolute, out var publicUrl))

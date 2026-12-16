@@ -100,6 +100,7 @@ a:hover { color: var(--accent-hover); }
 
 .topbar-menu {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -131,7 +132,10 @@ a:hover { color: var(--accent-hover); }
 .topbar-link:hover { color: #fff; background: var(--ink-raised); }
 .topbar-link[aria-current="page"] { color: #fff; background: var(--ink-raised); font-weight: 600; }
 
+.topbar-user { min-width: 0; }
+
 .topbar-email {
+  min-width: 0;
   max-width: 15rem;
   padding-right: .5rem;
   color: var(--on-ink-muted);
