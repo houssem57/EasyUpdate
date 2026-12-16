@@ -12,6 +12,37 @@ obj/
 # Rider
 .idea/
 
-# Secrets
-appsettings.Development.json
-appsettings.Production.json
+# Settings for one computer or server. Only appsettings.json, without real values, is shared.
+appsettings.*.json
+secrets.json
+.env
+.env.*
+
+# Keys and certificates
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+
+# Publish output and profiles (profiles can contain server logins)
+publish/
+*.pubxml
+*.pubxml.user
+*.publishsettings
+*.PublishSettings
+
+# Local databases and backups
+*.mdf
+*.ldf
+*.bak
+*.db
+*.sqlite
+
+# Logs and test results
+*.log
+TestResults/
+
+# Other editors and tools
+.vscode/
+.claude/
